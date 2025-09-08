@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
-import apiService from '@/services/api';
+import { apiService } from '@/services/api';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -42,7 +42,7 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     setError('');
 
     try {
-      const result = await apiService.forgotPassword(email.trim(), role);
+      const result = await apiService.forgotPassword(email.trim(), role) as any;
       
       if (result.success) {
         setOriginalPassword(result.original_password);
@@ -78,7 +78,7 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
     try {
       // First, get the user credentials to find the user ID
-      const loginResult = await apiService.authenticateUser(email.trim(), originalPassword, role);
+      const loginResult = await apiService.authenticateUser(email.trim(), originalPassword, role) as any;
       
       if (loginResult.success && loginResult.user) {
         // Now change the password using the original password
@@ -86,7 +86,7 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           loginResult.user.id,
           originalPassword,
           newPassword
-        );
+        ) as any;
 
         if (changeResult.success) {
           toast.success('Password changed successfully! You can now login with your new password.');
