@@ -223,6 +223,63 @@ router.get('/verify', async (req, res) => {
   }
 });
 
+// Forget password endpoint
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { gmail, role } = z.object({
+      gmail: z.string().email(),
+      role: z.enum(['admin', 'counselor', 'mentor', 'student'])
+    }).parse(req.body);
+
+    console.log('🔑 Processing forgot password for:', { gmail, role });
+
+    // Find user credentials
+    const credentials = await prisma.credentials.findFirst({
+      where: { gmail, role }
+    });
+
+    if (!credentials) {
+      console.log('❌ No credentials found');
+      return res.status(404).json({ 
+        success: false, 
+        error: 'No account found with this email and role' 
+      });
+    }
+
+    // Reset password to original password and mark as not changed
+    await prisma.credentials.update({
+      where: { id: credentials.id },
+      data: {
+        password: credentials.original_password || 'default123',
+        password_changed: false,
+        updated_at: new Date()
+      }
+    });
+
+    console.log('✅ Password reset successful');
+
+    res.json({
+      success: true,
+      message: 'Password has been reset to your original password. You will be required to change it on next login.',
+      original_password: credentials.original_password || 'default123'
+    });
+
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid input data',
+        details: error.errors
+      });
+    }
+    res.status(500).json({
+      success: false,
+      error: 'Failed to process password reset'
+    });
+  }
+});
+
 export default router;
 
 // Additional endpoints for credentials management

@@ -40,6 +40,13 @@ class ApiService {
     });
   }
 
+  async forgotPassword(email: string, role: string) {
+    return this.request('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ gmail: email, role }),
+    });
+  }
+
   // Students methods
   async getStudents() {
     return this.request('/students');
@@ -321,6 +328,20 @@ class ApiService {
     const endpoint = tableMap[table];
     if (!endpoint) {
       throw new Error(`Table ${table} not supported in API`);
+    }
+
+    // Handle specific where clause for portal data
+    if ((table === 'admin_portal_data' || table === 'mentor_portal_data') && where?.roll_no) {
+      try {
+        const specificEndpoint = table === 'admin_portal_data' 
+          ? `/portal/admin/${where.roll_no}`
+          : `/portal/mentor/${where.roll_no}`;
+        const data = await this.request(specificEndpoint);
+        return [data]; // Return as array for consistency
+      } catch (error) {
+        // If not found, return empty array
+        return [];
+      }
     }
 
     const data = await this.request(endpoint);

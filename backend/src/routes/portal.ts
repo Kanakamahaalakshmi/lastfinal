@@ -9,7 +9,7 @@ const portalDataSchema = z.object({
   name: z.string(),
   roll_no: z.string(),
   test_status: z.string().default("Pending"),
-  test_completion_date: z.date().optional()
+  test_completion_date: z.string().transform((str) => str ? new Date(str) : undefined).optional()
 });
 
 // Get admin portal data
