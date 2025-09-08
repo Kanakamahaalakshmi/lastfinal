@@ -251,11 +251,17 @@ router.post('/forgot-password', async (req, res) => {
       });
     }
 
-    // Reset password to original password and mark as not changed
+    // Get the original password from the database (this is the plain text version)
+    const originalPasswordPlain = credentials.original_password || 'admin123';
+    
+    // Hash the original password for database storage
+    const hashedOriginalPassword = await bcrypt.hash(originalPasswordPlain, 10);
+    
+    // Reset password to hashed original password and mark as not changed
     await prisma.credentials.update({
       where: { id: credentials.id },
       data: {
-        password: credentials.original_password || 'default123',
+        password: hashedOriginalPassword,
         password_changed: false,
         updated_at: new Date()
       }
@@ -266,7 +272,7 @@ router.post('/forgot-password', async (req, res) => {
     res.json({
       success: true,
       message: 'Password has been reset to your original password. You will be required to change it on next login.',
-      original_password: credentials.original_password || 'default123'
+      original_password: originalPasswordPlain
     });
 
   } catch (error) {
