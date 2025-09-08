@@ -80,8 +80,26 @@ router.post('/results', async (req, res) => {
   try {
     const resultData = personalityResultSchema.parse(req.body);
     
-    const result = await prisma.personalityResults.create({
-      data: resultData
+    // Use upsert to handle duplicate test_session_ids
+    const result = await prisma.personalityResults.upsert({
+      where: { test_session_id: resultData.test_session_id },
+      update: {
+        name: resultData.name,
+        roll_no: resultData.roll_no,
+        openness_score: resultData.openness_score,
+        conscientiousness_score: resultData.conscientiousness_score,
+        extraversion_score: resultData.extraversion_score,
+        agreeableness_score: resultData.agreeableness_score,
+        neuroticism_score: resultData.neuroticism_score,
+        analysis_text: resultData.analysis_text,
+        detailed_analysis: resultData.detailed_analysis,
+        completed_at: new Date(),
+        student_id: resultData.student_id
+      },
+      create: {
+        ...resultData,
+        completed_at: new Date()
+      }
     });
 
     res.status(201).json(result);
