@@ -38,17 +38,19 @@ router.post('/login', async (req, res) => {
       });
     }
 
+    // Check password using bcrypt
+    const passwordMatch = await bcrypt.compare(password, credentials.password);
+    
     console.log('👤 User data:', {
       id: credentials.id,
       gmail: credentials.gmail,
       role: credentials.role,
       password_changed: credentials.password_changed,
       has_original_password: !!credentials.original_password,
-      password_match: credentials.password === password
+      password_match: passwordMatch
     });
 
-    // Check password
-    if (credentials.password !== password) {
+    if (!passwordMatch) {
       console.log('❌ Password mismatch');
       return res.status(401).json({ 
         success: false, 
@@ -67,8 +69,8 @@ router.post('/login', async (req, res) => {
     }
 
     // Determine if this is the original Excel password or the new password
-    const isUsingOriginalPassword = password === credentials.original_password;
-    const isUsingNewPassword = credentials.password_changed && password !== credentials.original_password;
+    const isUsingOriginalPassword = credentials.original_password && await bcrypt.compare(password, credentials.original_password);
+    const isUsingNewPassword = credentials.password_changed && !isUsingOriginalPassword;
     
     // Logic for password change requirement:
     // 1. If password_changed is false (first time login) -> require password change
@@ -150,16 +152,19 @@ router.post('/change-password', async (req, res) => {
     });
 
     // Allow both current DB password and original Excel password for forgot-password flow
-    const matchesCurrent = credentials.password === currentPassword;
-    const matchesOriginal = !!credentials.original_password && credentials.original_password === currentPassword;
+    const matchesCurrent = await bcrypt.compare(currentPassword, credentials.password);
+    const matchesOriginal = !!credentials.original_password && await bcrypt.compare(currentPassword, credentials.original_password);
     if (!matchesCurrent && !matchesOriginal) {
       console.log('❌ Password provided does not match current or original password');
       return res.status(401).json({ success: false, error: 'Current/Original password is incorrect' });
     }
 
+    // Hash the new password before storing
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+    
     // Preserve the original password and update only the current password
     const updateData: any = {
-      password: newPassword,
+      password: hashedNewPassword,
       password_changed: true,
       updated_at: new Date()
     };
