@@ -113,6 +113,49 @@ async function main() {
     console.log('✅ Created sample counselors');
   }
 
+  // Add additional test credentials for all roles
+  const testCredentials = [
+    {
+      gmail: 'admin@mindpathways.com',
+      password: 'admin123',
+      role: 'admin' as const
+    },
+    {
+      gmail: 'counselor@mindpathways.com', 
+      password: 'counselor123',
+      role: 'counselor' as const
+    },
+    {
+      gmail: 'mentor@mindpathways.com',
+      password: 'mentor123', 
+      role: 'mentor' as const
+    },
+    {
+      gmail: 'student@mindpathways.com',
+      password: 'student123',
+      role: 'student' as const
+    }
+  ];
+
+  for (const cred of testCredentials) {
+    const exists = await prisma.credentials.findFirst({
+      where: { gmail: cred.gmail, role: cred.role }
+    });
+
+    if (!exists) {
+      await prisma.credentials.create({
+        data: {
+          gmail: cred.gmail,
+          password: cred.password,
+          role: cred.role,
+          password_changed: false,
+          original_password: cred.password
+        }
+      });
+      console.log(`✅ Created ${cred.role} credentials: ${cred.gmail}`);
+    }
+  }
+
   console.log('🎉 Database seeding completed successfully!');
 }
 

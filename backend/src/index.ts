@@ -16,7 +16,12 @@ import portalRoutes from './routes/portal';
 import uploadRoutes from './routes/upload';
 
 // Load environment variables
-dotenv.config();
+dotenv.config({ path: '.env' });
+
+// Override DATABASE_URL if not set correctly
+if (!process.env.DATABASE_URL || !process.env.DATABASE_URL.startsWith('mysql://')) {
+  process.env.DATABASE_URL = "mysql://root:umqOegpkXasFEDUWWUmphtajvTnzerjX@maglev.proxy.rlwy.net:38247/railway";
+}
 
 const app = express();
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3002;
@@ -36,8 +41,8 @@ app.use((req, res, next) => {
 app.use(helmet());
 app.use(cors({
   origin: (origin, cb) => {
-    // Allow during development from any localhost origin
-    if (!origin || /localhost:\d+$/.test(origin)) return cb(null, true);
+    // Allow during development from any localhost origin or Replit domain
+    if (!origin || /localhost:\d+$/.test(origin) || /replit\.dev$/.test(origin || '')) return cb(null, true);
     // In production, restrict as needed
     if (process.env.NODE_ENV === 'production' && origin !== 'https://yourdomain.com') {
       return cb(new Error('Not allowed by CORS'));
@@ -97,8 +102,9 @@ process.on('SIGTERM', async () => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, 'localhost', () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📊 Health check: http://localhost:${PORT}/health`);
   console.log(`🔗 API Base URL: http://localhost:${PORT}/api`);
+  console.log(`🔗 DATABASE_URL: ${process.env.DATABASE_URL}`);
 });

@@ -1,5 +1,7 @@
 // API service to replace IndexedDB with MySQL backend
-const API_BASE_URL = 'http://localhost:3001/api';
+const API_BASE_URL = window.location.hostname === 'localhost' 
+  ? 'http://localhost:3001/api'
+  : 'https://add7b73c-b955-4136-9637-53dbea0a7c6e-00-3ozcu4ryjgfsh.pike.replit.dev:3001/api';
 
 class ApiService {
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
