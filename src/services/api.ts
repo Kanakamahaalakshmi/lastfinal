@@ -1,7 +1,28 @@
 // API service to replace IndexedDB with MySQL backend
-const API_BASE_URL = window.location.hostname === 'localhost' 
-  ? 'http://localhost:3002/api'
-  : `${window.location.protocol}//${window.location.hostname}:3002/api`;
+// Get the correct API URL for Replit environment
+const getApiBaseUrl = () => {
+  if (typeof window === 'undefined') return 'http://localhost:3002/api';
+  
+  const hostname = window.location.hostname;
+  const protocol = window.location.protocol;
+  
+  // For Replit environment, use the same host but different port
+  if (hostname.includes('replit.dev') || hostname.includes('replit.app')) {
+    // For Replit, construct URL with the correct format
+    const replitDomain = hostname;
+    return `${protocol}//${replitDomain.replace(/:\d+/, '')}:3002/api`;
+  }
+  
+  // For localhost development
+  if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    return 'http://localhost:3002/api';
+  }
+  
+  // Default fallback
+  return `${protocol}//${hostname}:3002/api`;
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 class ApiService {
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -14,6 +35,7 @@ class ApiService {
       ...options,
     };
 
+    console.log('API Request:', { url, method: options.method || 'GET' });
     const response = await fetch(url, config);
     
     if (!response.ok) {
