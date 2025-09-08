@@ -7,6 +7,7 @@ import { Eye, EyeOff, ArrowLeft, GraduationCap } from "lucide-react";
 import { authenticateUser, storeUserSession } from "@/utils/credentialsAuth";
 import { useToast } from "@/hooks/use-toast";
 import PasswordChangeModal from "@/components/auth/PasswordChangeModal";
+import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
 
 interface StudentLoginProps {
   onLoginSuccess: (user: { id: string; gmail: string; role: string }) => void;
@@ -20,6 +21,7 @@ const StudentLogin = ({ onLoginSuccess, onBack }: StudentLoginProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ id: string; gmail: string; role: string } | null>(null);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -154,6 +156,17 @@ const StudentLogin = ({ onLoginSuccess, onBack }: StudentLoginProps) => {
               >
                 {isLoading ? "Signing in..." : "Sign In"}
               </Button>
+              
+              <div className="text-center mt-4">
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => setShowForgotPassword(true)}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  Forgot Password?
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -168,6 +181,12 @@ const StudentLogin = ({ onLoginSuccess, onBack }: StudentLoginProps) => {
           currentPassword={password}
         />
       )}
+      
+      <ForgotPasswordModal
+        isOpen={showForgotPassword}
+        onClose={() => setShowForgotPassword(false)}
+        role="student"
+      />
     </>
   );
 };

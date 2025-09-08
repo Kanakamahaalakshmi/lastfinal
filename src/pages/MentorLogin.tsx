@@ -7,6 +7,7 @@ import { Eye, EyeOff, LogIn, Users, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { authenticateUser, storeUserSession } from "@/utils/credentialsAuth";
 import PasswordChangeModal from "@/components/auth/PasswordChangeModal";
+import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
 import logo from "@/assets/svasthya-logo.png";
 
 interface MentorLoginProps {
@@ -22,6 +23,7 @@ const MentorLogin = ({ onLoginSuccess, onBack }: MentorLoginProps) => {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ id: string; gmail: string; role: string } | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -158,6 +160,17 @@ const MentorLogin = ({ onLoginSuccess, onBack }: MentorLoginProps) => {
                 <LogIn className="mr-2 h-4 w-4" />
                 {isLoading ? "Signing in..." : "Login as Mentor"}
               </Button>
+              
+              <div className="text-center mt-4">
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => setShowForgotPassword(true)}
+                  className="text-sm text-purple-600 hover:text-purple-700"
+                >
+                  Forgot Password?
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -172,6 +185,12 @@ const MentorLogin = ({ onLoginSuccess, onBack }: MentorLoginProps) => {
           currentPassword={currentPassword}
         />
       )}
+      
+      <ForgotPasswordModal
+        isOpen={showForgotPassword}
+        onClose={() => setShowForgotPassword(false)}
+        role="mentor"
+      />
     </>
   );
 };

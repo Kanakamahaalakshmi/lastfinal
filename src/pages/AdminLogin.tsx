@@ -7,7 +7,7 @@ import { Eye, EyeOff, ArrowLeft, Shield } from "lucide-react";
 import { authenticateUser, storeUserSession } from "@/utils/credentialsAuth";
 import { useToast } from "@/hooks/use-toast";
 import PasswordChangeModal from "@/components/auth/PasswordChangeModal";
-import { apiService } from "@/services/api";
+import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
 
 interface AdminLoginProps {
   onLoginSuccess: (user: { id: string; gmail: string; role: string }) => void;
@@ -22,7 +22,6 @@ const AdminLogin = ({ onLoginSuccess, onBack }: AdminLoginProps) => {
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ id: string; gmail: string; role: string } | null>(null);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
-  const [isForgotLoading, setIsForgotLoading] = useState(false);
   const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -88,34 +87,6 @@ const AdminLogin = ({ onLoginSuccess, onBack }: AdminLoginProps) => {
     setShowPasswordChange(false);
   };
 
-  const handleForgotPassword = async () => {
-    if (!email) {
-      toast({
-        title: "Email Required",
-        description: "Please enter your email address first",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsForgotLoading(true);
-    try {
-      const result = await apiService.forgotPassword(email, 'admin');
-      toast({
-        title: "Password Reset Successful",
-        description: `Your password has been reset to: ${result.original_password}. Please login and change it.`,
-      });
-      setShowForgotPassword(false);
-    } catch (error: any) {
-      toast({
-        title: "Reset Failed",
-        description: error.message || "Failed to reset password",
-        variant: "destructive"
-      });
-    } finally {
-      setIsForgotLoading(false);
-    }
-  };
 
   return (
     <>
@@ -211,48 +182,11 @@ const AdminLogin = ({ onLoginSuccess, onBack }: AdminLoginProps) => {
         />
       )}
 
-      {showForgotPassword && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-md">
-            <CardHeader>
-              <CardTitle>Reset Password</CardTitle>
-              <CardDescription>
-                Enter your email to reset your password to the original password
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="reset-email">Email</Label>
-                  <Input
-                    id="reset-email"
-                    type="email"
-                    placeholder="admin@college.edu"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                <div className="flex space-x-2">
-                  <Button
-                    onClick={handleForgotPassword}
-                    disabled={isForgotLoading}
-                    className="flex-1"
-                  >
-                    {isForgotLoading ? "Resetting..." : "Reset Password"}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowForgotPassword(false)}
-                    disabled={isForgotLoading}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      <ForgotPasswordModal
+        isOpen={showForgotPassword}
+        onClose={() => setShowForgotPassword(false)}
+        role="admin"
+      />
     </>
   );
 };

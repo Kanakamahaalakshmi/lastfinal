@@ -7,6 +7,7 @@ import { Eye, EyeOff, LogIn, UserCheck, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { authenticateUser, storeUserSession } from "@/utils/credentialsAuth";
 import PasswordChangeModal from "@/components/auth/PasswordChangeModal";
+import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
 import logo from "@/assets/svasthya-logo.png";
 
 interface CounselorLoginProps {
@@ -22,6 +23,7 @@ const CounselorLogin = ({ onLoginSuccess, onBack }: CounselorLoginProps) => {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ id: string; gmail: string; role: string } | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -158,6 +160,17 @@ const CounselorLogin = ({ onLoginSuccess, onBack }: CounselorLoginProps) => {
                 <LogIn className="mr-2 h-4 w-4" />
                 {isLoading ? "Signing in..." : "Login as Counselor"}
               </Button>
+              
+              <div className="text-center mt-4">
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => setShowForgotPassword(true)}
+                  className="text-sm text-emerald-600 hover:text-emerald-700"
+                >
+                  Forgot Password?
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -172,6 +185,12 @@ const CounselorLogin = ({ onLoginSuccess, onBack }: CounselorLoginProps) => {
           currentPassword={currentPassword}
         />
       )}
+      
+      <ForgotPasswordModal
+        isOpen={showForgotPassword}
+        onClose={() => setShowForgotPassword(false)}
+        role="counselor"
+      />
     </>
   );
 };
